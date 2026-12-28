@@ -6,6 +6,13 @@ from contract_test_support import read_text
 
 
 class DecksContractTest(unittest.TestCase):
+    def test_crawler_exclusion_is_served_before_application_routes(self) -> None:
+        front = read_text("public/index.php")
+        self.assertIn("X-Robots-Tag: noindex, nofollow", front)
+        self.assertIn("$path === '/robots.txt'", front)
+        self.assertIn('echo "User-agent: *\\nDisallow: /\\n"', front)
+        self.assertIn("Search and AI crawler policy", read_text("spec/10-operations.md"))
+
     def test_snapshot_uses_container_counts_and_filters_private_hand_rows(self) -> None:
         source = read_text("src/ActionService.php")
         self.assertIn("'containers' => $containerProjection", source)

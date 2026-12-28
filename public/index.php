@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/src/bootstrap.php';
+header('X-Robots-Tag: noindex, nofollow');
 
 use Decks\InvitationService;
 use Decks\ActionService;
@@ -22,6 +23,13 @@ use function Decks\require_csrf;
 use function Decks\start_secure_session;
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+
+if ($path === '/robots.txt' && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: public, max-age=3600');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') echo "User-agent: *\nDisallow: /\n";
+    exit;
+}
 
 if ($path === '/health') {
     header('Content-Type: application/json; charset=utf-8');
